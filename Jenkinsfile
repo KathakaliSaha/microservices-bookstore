@@ -15,8 +15,8 @@ pipeline {
         stage('Build Docker Images') {
             steps {
                 echo "Building Docker images..."
-                sh 'docker build -t $DOCKER_USER/book-service:latest ./book-service'
-                sh 'docker build -t $DOCKER_USER/user-service:latest ./user-service'
+                bat 'docker build -t $DOCKER_USER/book-service:latest ./book-service'
+                bat 'docker build -t $DOCKER_USER/user-service:latest ./user-service'
             }
         }
 
@@ -24,9 +24,9 @@ pipeline {
             steps {
                 echo "Pushing Docker images to Docker Hub..."
                 withCredentials([usernamePassword(credentialsId: "$DOCKER_CREDENTIALS", usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
-                    sh 'echo $PASSWORD | docker login -u $USERNAME --password-stdin'
-                    sh 'docker push $DOCKER_USER/book-service:latest'
-                    sh 'docker push $DOCKER_USER/user-service:latest'
+                    bat 'echo $PASSWORD | docker login -u $USERNAME --password-stdin'
+                    bat 'docker push $DOCKER_USER/book-service:latest'
+                    bat 'docker push $DOCKER_USER/user-service:latest'
                 }
             }
         }
@@ -34,10 +34,10 @@ pipeline {
         stage('Deploy to Kubernetes') {
             steps {
                 echo "Deploying to Kubernetes..."
-                sh 'kubectl apply -f ./kubernetes/bookdeployment.yaml'
-                sh 'kubectl apply -f ./kubernetes/bookservice.yaml'
-                sh 'kubectl apply -f ./kubernetes/userdeployment.yaml'
-                sh 'kubectl apply -f ./kubernetes/userservice.yaml'
+                bat 'kubectl apply -f ./kubernetes/bookdeployment.yaml'
+                bat 'kubectl apply -f ./kubernetes/bookservice.yaml'
+                bat 'kubectl apply -f ./kubernetes/userdeployment.yaml'
+                bat 'kubectl apply -f ./kubernetes/userservice.yaml'
             }
         }
     }
